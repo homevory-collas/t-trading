@@ -1,0 +1,262 @@
+.footer {
+  margin-top: 96px;
+}
+
+.footer__top {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  padding-bottom: 40px;
+}
+
+/* Khung cảnh báo rủi ro */
+.risk-panel {
+  display: flex;
+  gap: 14px;
+  padding: 20px 24px;
+  border: 1px solid #5a4a25;
+  border-radius: var(--radius-lg);
+  background-color: var(--warn-soft);
+}
+
+.risk-panel__icon {
+  flex-shrink: 0;
+  color: var(--warn);
+}
+
+.risk-panel__title {
+  color: var(--warn);
+  font-weight: 500;
+}
+
+.risk-panel__body {
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 22px;
+}
+
+/* Giấy tờ pháp lý */
+.footer__legal {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.footer__legal-head,
+.footer__social-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.footer__legal-title {
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 24px;
+}
+
+.footer__docs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.footer__doc {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-1);
+  color: var(--ink-2);
+  transition: border-color 0.16s ease;
+}
+
+.footer__doc:hover {
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+.footer__doc-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background-color: var(--surface-3);
+  color: var(--jade);
+}
+
+.footer__doc-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.footer__doc-title {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* Phần chân trang chính */
+.footer__main {
+  position: relative;
+  overflow: hidden;
+  border-top: 1px solid var(--line);
+  background-color: var(--surface-1);
+}
+
+.footer__glow {
+  position: absolute;
+  left: 50%;
+  bottom: -260px;
+  width: 900px;
+  height: 380px;
+  margin-left: -450px;
+  border-radius: 50%;
+  background-color: var(--jade-deep);
+  opacity: 0.35;
+  filter: blur(80px);
+}
+
+.footer__grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) repeat(4, minmax(0, 1fr));
+  gap: 32px;
+  padding-top: 48px;
+  padding-bottom: 36px;
+}
+
+.footer__brand {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.footer__about {
+  color: var(--ink-muted);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.footer__social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.footer__social-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 14px 0 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background-color: var(--surface-2);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.footer__social-link:hover {
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+.footer__social-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background-color: var(--surface-4);
+  font-size: 12px;
+}
+
+.footer__lang {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-2);
+}
+
+.footer__lang select {
+  border: 0;
+  outline: none;
+  background: transparent;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.footer__lang option {
+  background-color: var(--surface-2);
+}
+
+.footer__col ul {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.footer__col-title {
+  margin-bottom: 16px;
+  color: var(--ink-faint);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.footer__link {
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.footer__link:hover {
+  color: var(--ink);
+}
+
+.footer__bottom {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding-top: 20px;
+  padding-bottom: 28px;
+  border-top: 1px solid var(--line);
+  color: var(--ink-2);
+  font-size: 12px;
+}
+
+@media (max-width: 960px) {
+  .footer__docs {
+    grid-template-columns: 1fr;
+  }
+
+  .footer__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .footer__brand {
+    grid-column: 1 / -1;
+  }
+}
