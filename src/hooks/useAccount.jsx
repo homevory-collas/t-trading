@@ -56,7 +56,9 @@ export function AccountProvider({ children }) {
   // Lưu demo + người dùng vào trình duyệt
   useEffect(() => {
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ user, demo: accounts.demo }));
+      // Không lưu token vào localStorage (an toàn hơn trước XSS) — backend nên dùng cookie httpOnly
+      const safeUser = user ? { email: user.email } : null;
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ user: safeUser, demo: accounts.demo }));
     } catch {
       // Bị chặn lưu trữ: vẫn chạy trong phiên hiện tại
     }
@@ -105,8 +107,9 @@ export function AccountProvider({ children }) {
     });
   }, [prices]);
 
-  const login = useCallback((email) => {
-    setUser({ email });
+  // token: mã đăng nhập do backend trả về (null khi chạy giả lập)
+  const login = useCallback((email, token = null) => {
+    setUser({ email, token });
   }, []);
 
   const logout = useCallback(() => {
