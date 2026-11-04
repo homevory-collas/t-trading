@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useLanguage } from "../hooks/useLanguage.jsx";
 import { useAccount } from "../hooks/useAccount.jsx";
+import * as authApi from "../services/authApi.js";
 import Icon from "./Icon.jsx";
 import "./AuthForm.css";
 
@@ -20,6 +21,7 @@ function AuthForm({ initialMode = "register", showHeader = true }) {
   const [password, setPassword] = useState("");
   const [referral, setReferral] = useState("");
   const [errors, setErrors] = useState({});
+  const [submitting, setSubmitting] = useState(false);
 
   function validate() {
     const next = {};
@@ -33,9 +35,15 @@ function AuthForm({ initialMode = "register", showHeader = true }) {
   function handleSubmit(e) {
     e.preventDefault();
     if (!validate()) return;
-    // TODO backend: gọi API đăng ký / đăng nhập thật tại services/
-    login(email.trim());
-    navigate("/trade");
+    setSubmitting(true);
+    const request = mode === "register" ? authApi.register({ email: email.trim(), password, referral }) : authApi.login({ email: email.trim(), password });
+    request
+      .then((data) => {
+        login(data.user?.email ?? email.trim(), data.token);
+        navigate("/trade");
+      })
+      .catch((err) => setErrors({ form: err.message }))
+      .finally(() => setSubmitting(false));
   }
 
   return (
@@ -118,7 +126,9 @@ function AuthForm({ initialMode = "register", showHeader = true }) {
         </div>
       )}
 
-      <button type="submit" className="btn btn--primary btn--lg btn--block">
+      {errors.form && <p className="field__error">{errors.form}</p>}
+
+      <button type="submit" className="btn btn--primary btn--lg btn--block" disabled={submitting}>
         {mode === "register" ? t("auth.create") : t("auth.signIn")}
         <Icon name="arrow-right" size={18} />
       </button>

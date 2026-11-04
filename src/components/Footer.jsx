@@ -2,17 +2,10 @@
 import { useLanguage, LANGUAGES } from "../hooks/useLanguage.jsx";
 import Logo from "./Logo.jsx";
 import Icon from "./Icon.jsx";
+import { SOCIAL_LINKS } from "../services/socialLinks.js";
 import "./Footer.css";
 
 const DOC_ICONS = ["landmark", "shield", "file", "lock", "alert", "fingerprint"];
-
-// Đổi href thành link thật của T-Trading
-export const SOCIAL_LINKS = [
-  { id: "facebook", name: "Facebook", mark: "f", href: "#facebook" },
-  { id: "twitter", name: "Twitter", mark: "X", href: "#twitter" },
-  { id: "linkedin", name: "LinkedIn", mark: "in", href: "#linkedin" },
-  { id: "weibo", name: "微博 Weibo", mark: "微", href: "#weibo" },
-];
 
 function Footer() {
   const { t, lang, setLang } = useLanguage();

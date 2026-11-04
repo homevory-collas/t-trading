@@ -1,0 +1,61 @@
+.home__hub {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 64px;
+}
+
+.home__content {
+  padding-top: 96px;
+}
+
+/* Trang giao dịch toàn màn hình */
+.trade-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 20px;
+}
+
+/* Trang đăng nhập / đăng ký */
+.auth-page {
+  display: flex;
+  justify-content: center;
+  padding: 64px var(--gutter) 0;
+}
+
+.auth-page__card {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  max-width: 440px;
+  padding: 32px;
+  box-shadow: var(--glow-jade);
+}
+
+.auth-page__title {
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 34px;
+  letter-spacing: -0.015em;
+}
+
+.auth-page__switch {
+  color: var(--ink-muted);
+  font-size: 14px;
+}
+
+.not-found {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+  padding-top: 96px;
+}
+
+.not-found__title {
+  font-size: 48px;
+  font-weight: 500;
+  line-height: 54px;
+}
