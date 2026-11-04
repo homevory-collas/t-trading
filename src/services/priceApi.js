@@ -194,8 +194,15 @@ export function getSnapshot() {
 let socket = null;
 let reconnectTimer = null;
 
+// Cho phép ghi đường dẫn tương đối, ví dụ VITE_PRICE_WS_URL=/ws/prices (Nginx chuyển tới backend)
+function socketUrl() {
+  if (!WS_URL.startsWith("/")) return WS_URL;
+  const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+  return `${protocol}//${window.location.host}${WS_URL}`;
+}
+
 function connectSocket() {
-  socket = new WebSocket(WS_URL);
+  socket = new WebSocket(socketUrl());
   socket.onopen = () => {
     source = "api";
   };
