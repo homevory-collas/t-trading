@@ -134,6 +134,7 @@ const hi = {
     price: "कीमत",
     change: "बदलाव",
     name: "नाम",
+    time: "समय",
   },
   markets: {
     eyebrow: "मार्केट और प्रोडक्ट",

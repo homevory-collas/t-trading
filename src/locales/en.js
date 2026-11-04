@@ -135,6 +135,7 @@ const en = {
     price: "Price",
     change: "Change",
     name: "Name",
+    time: "Time",
   },
   markets: {
     eyebrow: "Markets and products",

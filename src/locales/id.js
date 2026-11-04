@@ -134,6 +134,7 @@ const id = {
     price: "Harga",
     change: "Perubahan",
     name: "Nama",
+    time: "Waktu",
   },
   markets: {
     eyebrow: "Pasar dan produk",

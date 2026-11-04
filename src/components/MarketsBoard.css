@@ -1,0 +1,41 @@
+.markets {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+}
+
+.markets__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.markets__title {
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 24px;
+}
+
+.markets__tab {
+  min-height: 40px;
+  padding: 8px 14px;
+  font-size: 14px;
+}
+
+.markets__desc {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.markets__expiry {
+  cursor: default;
+  min-height: 28px;
+  padding: 4px 10px;
+}

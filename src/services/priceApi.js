@@ -1,11 +1,15 @@
 // Nguồn giá sản phẩm (sổ tay React mục 15: services/ = các hàm gọi API).
 //
-// - Có VITE_PRICE_API_URL trong .env  → gọi API thật mỗi 2 giây.
-//   API trả về mảng JSON: [{ "symbol": "BTC/USD", "price": 67412.5 }, ...]
-// - Chưa có                            → giá mô phỏng (random walk) mỗi 1 giây.
+// Thứ tự ưu tiên:
+// 1. VITE_PRICE_WS_URL  → WebSocket (Golang / Node.js đẩy giá liên tục).
+//    Mỗi tin nhắn: {"symbol":"BTC/USD","price":67412.5} hoặc một mảng các object đó.
+// 2. VITE_PRICE_API_URL → REST, gọi mỗi 2 giây.
+//    API trả về mảng JSON: [{ "symbol": "BTC/USD", "price": 67412.5 }, ...]
+// 3. Chưa có cả hai     → giá mô phỏng (random walk) mỗi 1 giây.
 //
 // Component không gọi file này trực tiếp mà dùng hook usePrices().
 
+const WS_URL = import.meta.env.VITE_PRICE_WS_URL;
 const API_URL = import.meta.env.VITE_PRICE_API_URL;
 const HISTORY_LENGTH = 600; // số điểm giá lưu cho chart
 const TICK_MS = 1000;
@@ -104,7 +108,7 @@ export function formatPrice(symbol, price) {
 // ---------- Trạng thái giá ----------
 const state = {};
 const listeners = new Set();
-let source = API_URL ? "api" : "simulated";
+let source = "simulated";
 let timer = null;
 
 // Số ngẫu nhiên có hạt giống để lịch sử giá ban đầu giống nhau mỗi lần tải
@@ -125,8 +129,8 @@ function initState() {
     for (let i = HISTORY_LENGTH - 1; i >= 0; i--) {
       history[i] = p;
       const shock = (rand() - 0.5) * 2 * inst.vol;
-      const pull = (inst.base - p) / inst.base * 0.02; // kéo nhẹ về giá gốc
-      p = p * (1 - shock - pull);
+      // Dao động ngẫu nhiên + kéo nhẹ về giá gốc (giữ giá luôn ổn định, không trôi xa)
+      p = p * (1 + shock) + (inst.base - p) * 0.02;
     }
     state[inst.symbol] = { price: history[HISTORY_LENGTH - 1], open: history[0], history };
   });
@@ -186,18 +190,66 @@ export function getSnapshot() {
   return { prices, source, updatedAt: Date.now() };
 }
 
+// ---------- WebSocket ----------
+let socket = null;
+let reconnectTimer = null;
+
+function connectSocket() {
+  socket = new WebSocket(WS_URL);
+  socket.onopen = () => {
+    source = "api";
+  };
+  socket.onmessage = (event) => {
+    try {
+      const data = JSON.parse(event.data);
+      (Array.isArray(data) ? data : [data]).forEach((row) => pushPrice(row.symbol, Number(row.price)));
+      notify();
+    } catch {
+      // Bỏ qua tin nhắn không đúng định dạng
+    }
+  };
+  socket.onclose = () => {
+    source = "simulated";
+    socket = null;
+    // Mất kết nối → thử lại sau 3 giây, trong lúc chờ dùng giá mô phỏng
+    if (listeners.size > 0) {
+      if (!timer) timer = setInterval(simulateTick, TICK_MS);
+      reconnectTimer = setTimeout(() => {
+        clearInterval(timer);
+        timer = null;
+        connectSocket();
+      }, 3000);
+    }
+  };
+}
+
+function start() {
+  if (WS_URL) {
+    if (!socket) connectSocket();
+  } else if (!timer) {
+    timer = API_URL ? setInterval(pollApi, API_POLL_MS) : setInterval(simulateTick, TICK_MS);
+  }
+}
+
+function stop() {
+  if (timer) clearInterval(timer);
+  if (reconnectTimer) clearTimeout(reconnectTimer);
+  timer = null;
+  reconnectTimer = null;
+  if (socket) {
+    socket.onclose = null;
+    socket.close();
+    socket = null;
+  }
+}
+
 // Đăng ký nhận giá. Trả về hàm hủy đăng ký (dùng trong cleanup của useEffect).
 export function subscribe(listener) {
   listeners.add(listener);
-  if (!timer) {
-    timer = API_URL ? setInterval(pollApi, API_POLL_MS) : setInterval(simulateTick, TICK_MS);
-  }
+  start();
   return () => {
     listeners.delete(listener);
-    if (listeners.size === 0 && timer) {
-      clearInterval(timer);
-      timer = null;
-    }
+    if (listeners.size === 0) stop();
   };
 }
 
