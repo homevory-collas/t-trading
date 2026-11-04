@@ -1,0 +1,17 @@
+.delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--ink-faint);
+  white-space: nowrap;
+}
+
+.delta span {
+  font-size: 9px;
+}
+
+.delta--up { color: var(--up); }
+.delta--down { color: var(--down); }

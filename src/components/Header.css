@@ -1,0 +1,160 @@
+/* Thanh đầu trang — dính trên cùng khi cuộn (sổ tay CSS mục 9: position) */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background-color: rgba(9, 12, 15, 0.92);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(10px);
+}
+
+.header__inner {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  min-height: var(--header-height);
+}
+
+.header__brand {
+  color: var(--ink);
+  flex-shrink: 0;
+}
+
+.header__nav {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+}
+
+.header__links {
+  display: flex;
+  gap: 2px;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background-color: var(--surface-2);
+}
+
+.header__link {
+  display: block;
+  padding: 8px 14px;
+  border-radius: var(--radius-pill);
+  color: var(--ink-2);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+.header__link:hover {
+  color: var(--ink);
+}
+
+.header__link.active {
+  background-color: var(--surface-4);
+  color: var(--ink);
+}
+
+.header__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Chọn ngôn ngữ */
+.header__lang {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: var(--radius-pill);
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.header__lang:hover {
+  background-color: var(--surface-2);
+  color: var(--ink);
+}
+
+.header__lang select {
+  border: 0;
+  outline: none;
+  background: transparent;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.header__lang option {
+  background-color: var(--surface-2);
+  color: var(--ink);
+}
+
+.header__user {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 200px;
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.header__user-email {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.header__menu-btn {
+  display: none;
+  width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background-color: var(--surface-2);
+  cursor: pointer;
+}
+
+/* Màn hình nhỏ: menu thu vào nút ☰ */
+@media (max-width: 1100px) {
+  .header__menu-btn {
+    display: inline-flex;
+  }
+
+  .header__nav {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    display: none;
+    padding: 12px var(--gutter) 16px;
+    border-bottom: 1px solid var(--line);
+    background-color: var(--bg);
+  }
+
+  .header__nav.is-open {
+    display: block;
+  }
+
+  .header__links {
+    flex-direction: column;
+    border-radius: var(--radius-lg);
+  }
+
+  .header__inner {
+    justify-content: space-between;
+  }
+}
+
+@media (max-width: 640px) {
+  .header__login,
+  .header__user {
+    display: none;
+  }
+}
