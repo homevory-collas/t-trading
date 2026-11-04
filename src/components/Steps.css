@@ -1,0 +1,94 @@
+.steps {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps--vertical {
+  flex-direction: column;
+  gap: 18px;
+}
+
+.steps--horizontal {
+  gap: 24px;
+}
+
+.steps__item {
+  position: relative;
+  display: flex;
+  gap: 14px;
+}
+
+.steps--horizontal .steps__item {
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Đường mảnh nối các bước (sổ tay CSS mục 6: ::after) */
+.steps--vertical .steps__item:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 17px;
+  top: 40px;
+  bottom: -14px;
+  width: 1px;
+  background-color: var(--line);
+}
+
+.steps--horizontal .steps__item:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 18px;
+  left: 48px;
+  right: -16px;
+  height: 1px;
+  background-color: var(--line);
+}
+
+.steps__num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border: 1px solid var(--jade-deep);
+  border-radius: 50%;
+  background-color: var(--jade-soft);
+  color: var(--jade);
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+.steps__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.steps__title {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.steps__desc {
+  color: var(--ink-muted);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+@media (max-width: 720px) {
+  .steps--horizontal {
+    flex-direction: column;
+  }
+
+  .steps--horizontal .steps__item {
+    flex-direction: row;
+  }
+
+  .steps--horizontal .steps__item::after {
+    display: none;
+  }
+}

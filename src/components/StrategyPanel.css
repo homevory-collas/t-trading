@@ -1,0 +1,257 @@
+.strategy {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr);
+  overflow: hidden;
+}
+
+.strategy__col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  min-width: 0;
+}
+
+.strategy__col + .strategy__col {
+  border-left: 1px solid var(--line);
+}
+
+.strategy__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.strategy__title {
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 24px;
+}
+
+.strategy__group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.strategy__group-label {
+  color: var(--ink-faint);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.strategy__chip {
+  font-size: 14px;
+  min-height: 38px;
+}
+
+.strategy__detail {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 4px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-2);
+}
+
+.strategy__detail-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.strategy__detail-name {
+  font-size: 17px;
+  font-weight: 500;
+}
+
+.strategy__desc {
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.strategy__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.strategy__lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.strategy__line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  border-bottom: 1px solid var(--line);
+}
+
+.strategy__swatch {
+  width: 18px;
+  height: 3px;
+  flex-shrink: 0;
+  border-radius: 2px;
+}
+
+.strategy__line-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.strategy__line-name {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* Nút bật/tắt */
+.toggle {
+  min-width: 52px;
+  padding: 5px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.toggle.is-on {
+  border-color: var(--jade);
+  background-color: var(--jade-soft);
+  color: var(--jade);
+}
+
+/* ---------- R:R ---------- */
+.rr {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.rr__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.rr__title {
+  font-size: 17px;
+  font-weight: 500;
+}
+
+.rr__inputs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.rr__inputs .field__control {
+  padding: 0 8px;
+}
+
+.rr__row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.rr__risk {
+  flex: 1;
+}
+
+.rr__bar {
+  display: flex;
+  gap: 2px;
+  height: 10px;
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+
+.rr__bar-risk { background-color: var(--down); }
+.rr__bar-reward { background-color: var(--up); }
+
+.rr__legend {
+  display: flex;
+  justify-content: space-between;
+  color: var(--ink-2);
+  font-size: 12px;
+}
+
+.rr__ratio {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 14px;
+  border: 1px solid var(--jade-deep);
+  border-radius: var(--radius-md);
+  background-color: var(--jade-soft);
+  color: var(--ink-2);
+  font-size: 14px;
+}
+
+.rr__ratio .mono {
+  color: var(--mint);
+  font-size: 26px;
+  font-weight: 500;
+}
+
+.rr__amounts {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+}
+
+.rr__amounts div {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+}
+
+.rr__amounts dt {
+  color: var(--ink-muted);
+}
+
+.rr__amounts dd {
+  margin: 0;
+}
+
+@media (max-width: 1100px) {
+  .strategy {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .strategy__col--main {
+    grid-column: 1 / -1;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .strategy__col--main + .strategy__col {
+    border-left: 0;
+  }
+}
+
+@media (max-width: 720px) {
+  .strategy {
+    grid-template-columns: 1fr;
+  }
+
+  .strategy__col + .strategy__col {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+}

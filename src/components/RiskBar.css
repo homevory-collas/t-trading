@@ -1,0 +1,28 @@
+.risk-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--riskbar-height);
+  padding: 8px var(--gutter);
+  border-top: 1px solid var(--line);
+  background-color: rgba(9, 12, 15, 0.96);
+  color: var(--ink-2);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.risk-bar svg {
+  flex-shrink: 0;
+  color: var(--warn);
+}
+
+.risk-bar strong {
+  color: var(--warn);
+  font-weight: 500;
+  white-space: nowrap;
+}
