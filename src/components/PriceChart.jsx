@@ -51,9 +51,10 @@ function PriceChart({ symbol, history, visible = 120, lines = [], marks = [], no
     ["ma20", "ma50", "ma200", "ema9", "ema21"].forEach((k) => series[k] && all.push(...series[k].filter((v) => v != null)));
     if (series.bb) all.push(...series.bb.upper.filter((v) => v != null), ...series.bb.lower.filter((v) => v != null));
     marks.forEach((m) => all.push(m.price));
-    const min = Math.min(...all);
-    const max = Math.max(...all);
-    const padding = (max - min) * 0.08 || max * 0.001;
+    const min = all.length ? Math.min(...all) : 0;
+    const max = all.length ? Math.max(...all) : 0;
+    // Giá phẳng (max === min) hoặc bằng 0 → padding tối thiểu 1 để tránh chia cho 0
+    const padding = (max - min) * 0.08 || Math.abs(max) * 0.001 || 1;
 
     return { n: series.price.length, series, min: min - padding, max: max + padding };
   }, [history, visible, lines, marks]);

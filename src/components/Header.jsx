@@ -64,6 +64,15 @@ function Header() {
 
           {user ? (
             <>
+              <NavLink to="/wallet" className="header__link header__wallet" title={t("wallet.title")}>
+                <Icon name="wallet" size={18} />
+                <span>{t("wallet.title")}</span>
+              </NavLink>
+              {user.role === "admin" && (
+                <Link to="/admin" className="btn btn--jade btn--sm header__admin">
+                  📊 {t("admin.admin_panel")}
+                </Link>
+              )}
               <span className="header__user" title={user.email}>
                 <Icon name="user" size={18} />
                 <span className="header__user-email">{user.email}</span>

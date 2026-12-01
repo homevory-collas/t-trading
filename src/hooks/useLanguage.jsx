@@ -4,9 +4,13 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import en from "../locales/en.js";
 import hi from "../locales/hi.js";
 import id from "../locales/id.js";
+import ja from "../locales/ja.js";
+import ko from "../locales/ko.js";
 
 export const LANGUAGES = [
   { code: "en", label: "English", dict: en },
+  { code: "ja", label: "日本語", dict: ja },
+  { code: "ko", label: "한국어", dict: ko },
   { code: "hi", label: "हिन्दी", dict: hi },
   { code: "id", label: "Indonesia", dict: id },
 ];

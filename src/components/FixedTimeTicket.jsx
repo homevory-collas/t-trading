@@ -1,5 +1,5 @@
 // Phiếu lệnh Fixed-Time: chọn thời hạn 15s → 60m, số tiền, rồi Up / Down
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useLanguage } from "../hooks/useLanguage.jsx";
 import { useAccount, DEMO_PAYOUT_RATE } from "../hooks/useAccount.jsx";
 import { useTrading } from "../hooks/useTrading.jsx";
@@ -15,8 +15,9 @@ function FixedTimeTicket() {
   const [expiry, setExpiry] = useState(60);
   const [stake, setStake] = useState(100);
   const [message, setMessage] = useState(null);
-
-  const profit = stake * DEMO_PAYOUT_RATE;
+  
+  // Tính profit dynamically để luôn đúng với stake hiện tại
+  const profit = useMemo(() => stake * DEMO_PAYOUT_RATE, [stake]);
 
   function place(direction) {
     const result = placeContract({ symbol, direction, stake: Number(stake), durationSec: expiry });

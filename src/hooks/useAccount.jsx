@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import usePrices from "./usePrices.js";
 import { getInstrument } from "../services/priceApi.js";
+import * as authApi from "../services/authApi.js";
 
 export const DEMO_START_BALANCE = 5000;
 // Chỉ để mô phỏng demo. Tỷ lệ thật: TBC.
@@ -10,6 +11,7 @@ export const DEMO_PAYOUT_RATE = 0.8;
 export const DEMO_LEVERAGE = 100;
 
 const STORAGE_KEY = "tt-account-v1";
+const TOKEN_KEY = "tt-token";
 const AccountContext = createContext(null);
 
 function emptyAccount(balance) {
@@ -20,9 +22,41 @@ function loadSaved() {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
-    return JSON.parse(raw);
+    const data = JSON.parse(raw);
+    // Also load token from separate storage
+    try {
+      const token = window.localStorage.getItem(TOKEN_KEY);
+      if (token && data.user) {
+        data.user.token = token;
+      }
+    } catch {}
+    return data;
   } catch {
     return null;
+  }
+}
+
+// Restore session from backend on app load
+async function restoreSession() {
+  const saved = loadSaved();
+  if (!saved?.user?.token) return null;
+  try {
+    const profile = await authApi.fetchProfile(saved.user.token);
+    if (profile) return { ...saved.user, ...profile, role: profile.role ?? "user" };
+  } catch {
+    // Token expired or invalid
+    window.localStorage.removeItem(STORAGE_KEY);
+  }
+  return null;
+}
+
+// Fetch real balance from backend
+async function fetchRealBalance(token) {
+  try {
+    const balance = await authApi.getWalletBalance();
+    return balance.balance_real ?? 0;
+  } catch {
+    return 0;
   }
 }
 
@@ -51,14 +85,42 @@ export function AccountProvider({ children }) {
     demo: saved?.demo ?? emptyAccount(DEMO_START_BALANCE),
     real: emptyAccount(0),
   });
+  const [realBalanceLoaded, setRealBalanceLoaded] = useState(false);
+  const [walletLoading, setWalletLoading] = useState(false);
   const { prices } = usePrices();
+
+  // Load real balance from backend when user logs in
+  useEffect(() => {
+    if (user?.token && !realBalanceLoaded) {
+      setWalletLoading(true);
+      authApi.getWalletBalance().then((balance) => {
+        setAccounts((prev) => ({
+          ...prev,
+          real: { ...prev.real, balance: balance.balance_real ?? 0 },
+        }));
+        setRealBalanceLoaded(true);
+        setWalletLoading(false);
+      }).catch(() => {
+        setRealBalanceLoaded(true);
+        setWalletLoading(false);
+      });
+    } else if (!user) {
+      setRealBalanceLoaded(false);
+    }
+  }, [user, realBalanceLoaded]);
 
   // Lưu demo + người dùng vào trình duyệt
   useEffect(() => {
     try {
       // Không lưu token vào localStorage (an toàn hơn trước XSS) — backend nên dùng cookie httpOnly
-      const safeUser = user ? { email: user.email } : null;
+      const safeUser = user ? { email: user.email, token: user.token } : null;
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ user: safeUser, demo: accounts.demo }));
+      // Store token separately for security
+      if (user?.token) {
+        window.localStorage.setItem(TOKEN_KEY, user.token);
+      } else {
+        window.localStorage.removeItem(TOKEN_KEY);
+      }
     } catch {
       // Bị chặn lưu trữ: vẫn chạy trong phiên hiện tại
     }
@@ -108,13 +170,127 @@ export function AccountProvider({ children }) {
   }, [prices]);
 
   // token: mã đăng nhập do backend trả về (null khi chạy giả lập)
+  // Lưu token vào localStorage để persist session
+  const TOKEN_KEY = "tt-token";
+
   const login = useCallback((email, token = null) => {
-    setUser({ email, token });
+    const userData = { email, token, role: "user" };
+    setUser(userData);
+    setRealBalanceLoaded(false); // Will trigger balance fetch via useEffect
+    if (token) {
+      try {
+        window.localStorage.setItem(TOKEN_KEY, token);
+        authApi.fetchProfile(token).then((profile) => {
+          if (profile) setUser((prev) => (prev ? { ...prev, ...profile, role: profile.role ?? "user" } : prev));
+        }).catch(() => {});
+      } catch {}
+    } else {
+      try {
+        window.localStorage.removeItem(TOKEN_KEY);
+      } catch {}
+    }
   }, []);
 
   const logout = useCallback(() => {
     setUser(null);
     setMode("demo");
+    setRealBalanceLoaded(false);
+    try {
+      window.localStorage.removeItem(TOKEN_KEY);
+    } catch {}
+  }, []);
+
+  // Wallet functions
+  const refreshRealBalance = useCallback(async () => {
+    if (!user?.token) return;
+    try {
+      const balance = await authApi.getWalletBalance();
+      setAccounts((prev) => ({
+        ...prev,
+        real: { ...prev.real, balance: balance.balance_real ?? 0 },
+      }));
+      return balance;
+    } catch (err) {
+      console.error("Failed to refresh real balance:", err);
+      return null;
+    }
+  }, [user?.token]);
+
+  const deposit = useCallback(async (data) => {
+    if (!user?.token) return { ok: false, error: "Not logged in" };
+    setWalletLoading(true);
+    try {
+      const result = await authApi.createDeposit(data);
+      setWalletLoading(false);
+      return { ok: true, data: result };
+    } catch (err) {
+      setWalletLoading(false);
+      return { ok: false, error: err.message };
+    }
+  }, [user?.token]);
+
+  const simulateDeposit = useCallback(async (paymentId) => {
+    if (!user?.token) return { ok: false, error: "Not logged in" };
+    setWalletLoading(true);
+    try {
+      const result = await authApi.simulateDeposit(paymentId);
+      setWalletLoading(false);
+      // Refresh balance after successful deposit
+      await refreshRealBalance();
+      return { ok: true, data: result };
+    } catch (err) {
+      setWalletLoading(false);
+      return { ok: false, error: err.message };
+    }
+  }, [user?.token, refreshRealBalance]);
+
+  const withdraw = useCallback(async (data) => {
+    if (!user?.token) return { ok: false, error: "Not logged in" };
+    setWalletLoading(true);
+    try {
+      const result = await authApi.createWithdrawal(data);
+      setWalletLoading(false);
+      // Refresh balance after withdrawal request
+      await refreshRealBalance();
+      return { ok: true, data: result };
+    } catch (err) {
+      setWalletLoading(false);
+      return { ok: false, error: err.message };
+    }
+  }, [user?.token, refreshRealBalance]);
+
+  const getTransactionHistory = useCallback(async (params = {}) => {
+    if (!user?.token) return [];
+    try {
+      return await authApi.getTransactionHistory(params);
+    } catch {
+      return [];
+    }
+  }, [user?.token]);
+
+  const getWithdrawalHistory = useCallback(async (params = {}) => {
+    if (!user?.token) return [];
+    try {
+      return await authApi.getWithdrawalHistory(params);
+    } catch {
+      return [];
+    }
+  }, [user?.token]);
+
+  const getDepositMethods = useCallback(async () => {
+    try {
+      return await authApi.getDepositMethods();
+    } catch {
+      return { methods: [] };
+    }
+  }, []);
+
+  const getWithdrawalMethods = useCallback(async () => {
+    try {
+      return await authApi.getWithdrawalMethods();
+    } catch {
+      return { methods: [] };
+    }
   }, []);
 
   const resetDemo = useCallback(() => {
@@ -220,8 +396,18 @@ export function AccountProvider({ children }) {
       closePosition,
       resetDemo,
       positionPL: (p) => positionPL(p, prices[p.symbol]?.price ?? p.entry),
+      // Wallet functions
+      walletLoading,
+      refreshRealBalance,
+      deposit,
+      simulateDeposit,
+      withdraw,
+      getTransactionHistory,
+      getWithdrawalHistory,
+      getDepositMethods,
+      getWithdrawalMethods,
     }),
-    [user, login, logout, mode, current, summary, canTrade, placeContract, openPosition, closePosition, resetDemo, prices]
+    [user, login, logout, mode, current, summary, canTrade, placeContract, openPosition, closePosition, resetDemo, prices, walletLoading, refreshRealBalance, deposit, simulateDeposit, withdraw, getTransactionHistory, getWithdrawalHistory, getDepositMethods, getWithdrawalMethods]
   );
 
   return <AccountContext.Provider value={value}>{children}</AccountContext.Provider>;

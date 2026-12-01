@@ -1,5 +1,5 @@
 // Phiếu lệnh MT5 Margin / Futures: Buy/Sell, khối lượng, Stop Loss, Take Profit
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useLanguage } from "../hooks/useLanguage.jsx";
 import { useAccount, marginFor } from "../hooks/useAccount.jsx";
 import { useTrading } from "../hooks/useTrading.jsx";
@@ -17,7 +17,11 @@ function MarginTicket({ prices, futures = false }) {
   const [message, setMessage] = useState(null);
 
   const price = prices[symbol]?.price ?? 0;
-  const required = marginFor(symbol, Number(volume), price);
+  // Tính margin động khi volume hoặc price thay đổi
+  const required = useMemo(
+    () => marginFor(symbol, Number(volume), price),
+    [symbol, volume, price]
+  );
 
   function place() {
     const result = openPosition({ symbol, side, volume: Number(volume), sl: Number(sl) || null, tp: Number(tp) || null });

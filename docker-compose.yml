@@ -1,56 +1,43 @@
-# Chạy frontend:            docker compose up --build web
-# Khi có backend: bỏ dấu # ở các service bên dưới và trỏ build tới thư mục code tương ứng.
-# Stack backend: Golang · Node.js · Python (FastAPI) · PostgreSQL · Redis — không dùng Java.
+version: "3.8"
 
 services:
-  web:
-    build:
-      context: .
-      args:
-        VITE_API_URL: /api
-        VITE_PRICE_WS_URL: /ws/prices
+  backend:
+    build: ./backend
     ports:
-      - "8000:80"
-    # depends_on:
-    #   - api-gateway
+      - "8000:8000"
+    env_file:
+      - ./backend/.env
+    volumes:
+      - ./backend:/app
+      - ./backend/GeoLite2-Country.mmdb:/app/GeoLite2-Country.mmdb:ro
+    depends_on:
+      - db
     restart: unless-stopped
 
-  # ---------- Backend (bỏ # khi đã có code) ----------
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ttrading
+      POSTGRES_USER: ttrading
+      POSTGRES_PASSWORD: ttrading
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    restart: unless-stopped
 
-  # Cổng API chính + WebSocket giá — Golang
-  # api-gateway:
-  #   build: ../t-trading-api-go
-  #   environment:
-  #     DATABASE_URL: postgres://ttrading:${POSTGRES_PASSWORD}@postgres:5432/ttrading
-  #     REDIS_URL: redis://redis:6379
-  #   ports:
-  #     - "8080:8080"
-  #   depends_on: [postgres, redis]
+  frontend:
+    build: ./t-trading-web
+    ports:
+      - "5173:5173"
+    env_file:
+      - ./t-trading-web/.env
+    volumes:
+      - ./t-trading-web:/app
+      - /app/node_modules
+    depends_on:
+      - backend
+    restart: unless-stopped
 
-  # Dịch vụ tài khoản, affiliate, thông báo — Node.js
-  # node-service:
-  #   build: ../t-trading-api-node
-  #   environment:
-  #     DATABASE_URL: postgres://ttrading:${POSTGRES_PASSWORD}@postgres:5432/ttrading
-  #     REDIS_URL: redis://redis:6379
-
-  # AI bot-trading, chiến lược, phân tích dữ liệu — Python FastAPI
-  # python-ai:
-  #   build: ../t-trading-ai-python
-  #   environment:
-  #     REDIS_URL: redis://redis:6379
-
-  # postgres:
-  #   image: postgres:16-alpine
-  #   environment:
-  #     POSTGRES_DB: ttrading
-  #     POSTGRES_USER: ttrading
-  #     POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-  #   volumes:
-  #     - pgdata:/var/lib/postgresql/data
-
-  # redis:
-  #   image: redis:7-alpine
-
-# volumes:
-#   pgdata:
+volumes:
+  postgres_data:
